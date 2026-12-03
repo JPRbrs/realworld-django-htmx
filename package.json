@@ -1,7 +1,8 @@
 {
   "type": "module",
+  "packageManager": "bun@1.4.5",
   "dependencies": {},
   "devDependencies": {
-    "@playwright/test": "^1.64.1"
+    "@playwright/test": "1.64.1"
   }
 }

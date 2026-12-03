@@ -4,5 +4,7 @@ __pycache__/
 .env
 db.sqlite3
 node_modules/
+.venv/
+*.egg-info/
 playwright/test-results/
 playwright/playwright-report/

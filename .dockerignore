@@ -1,0 +1,13 @@
+.git
+.agents
+.aws
+.codex
+.env
+.venv
+*.egg-info
+node_modules
+**/__pycache__
+**/*.pyc
+db.sqlite3
+playwright/test-results
+playwright/playwright-report

@@ -26,31 +26,31 @@ submodule:
 	git submodule init; git submodule update
 
 sync:
-	uv sync --extra dev
+	uv sync --locked --extra dev
 
 run-debug:
-	DEBUG=True uv run python manage.py runserver 0.0.0.0:8000
+	DEBUG=True uv run --locked python manage.py runserver 0.0.0.0:8000
 
 migrate:
-	uv run python manage.py migrate
+	uv run --locked python manage.py migrate
 
 run:
-	uv run python manage.py runserver 0.0.0.0:8000
+	uv run --locked python manage.py runserver 0.0.0.0:8000
 
 test-django:
-	DEBUG=True uv run python manage.py test apps helpers
+	DEBUG=True uv run --locked python manage.py test apps helpers
 
 test-django-fast:
-	DEBUG=True DATABASE_URL=$(MEMDB) USE_FAST_HASHER=True uv run python manage.py test apps helpers
+	DEBUG=True DATABASE_URL=$(MEMDB) USE_FAST_HASHER=True uv run --locked python manage.py test apps helpers
 
 lint:
-	uv run ruff check --fix; uv run ruff format
+	uv run --locked ruff check --fix; uv run --locked ruff format
 
 lint-check:
-	uv run ruff check --no-fix && uv run ruff format --check
+	uv run --locked ruff check --no-fix && uv run --locked ruff format --check
 
 type-check:
-	uv run ty check
+	uv run --locked ty check
 
 verify:
 	make lint-check && make type-check && make test-django-fast

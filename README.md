@@ -28,7 +28,18 @@ This project uses a Git submodule for static assets (CSS, icons, etc.) and the E
 git clone --recurse-submodules <repo-url>
 cd realworld-django-htmx
 make sync
+bun install --frozen-lockfile
 ```
+
+Use Python **3.12.16**, uv **0.13.12**, and Bun **1.4.5**. The Python version is
+recorded in `.python-version`; uv and Bun versions are also declared in
+`pyproject.toml` and `package.json`. Building psycopg2 locally requires a C compiler
+and PostgreSQL client development headers (`libpq-dev` on Debian/Ubuntu).
+
+`make sync` installs the committed `uv.lock` with `--locked`; JavaScript installs
+use `bun.lock` with `--frozen-lockfile`. To change a dependency, update its exact
+version in the manifest, regenerate the corresponding lockfile with the pinned
+package manager, and run `make verify` and `make e2e`.
 
 If you already cloned without `--recurse-submodules`, initialize them manually:
 
@@ -54,6 +65,14 @@ DATABASE_URL=postgresql://user:password@host:port/dbname ALLOWED_HOSTS=* make ru
 docker compose up          # run
 docker compose up --build  # rebuild and run
 ```
+
+Docker installs production Python dependencies directly from `uv.lock` using
+`uv sync --locked`. Python, uv, and PostgreSQL images are pinned by version and
+digest. Native packages come from the Debian snapshot dated December 3, 2026,
+with explicit versions for the compiler, C headers, and PostgreSQL client library.
+The virtual environment lives at `/opt/venv` so the Compose source mount does not
+replace it. Update the image digests, snapshot, and native package pins together
+when applying future security updates.
 
 ## Testing
 

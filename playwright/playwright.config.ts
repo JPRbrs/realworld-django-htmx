@@ -42,7 +42,7 @@ export default defineConfig({
 
   webServer: {
     command: [
-      'uv run python -c',
+      'uv run --locked python -c',
       '"import django; django.setup();',
       'from django.core.management import call_command;',
       "call_command('migrate', verbosity=0);",

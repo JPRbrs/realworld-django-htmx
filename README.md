@@ -66,6 +66,11 @@ docker compose up          # run
 docker compose up --build  # rebuild and run
 ```
 
+This Docker setup uses Django's development server with `DEBUG=True`, so it
+serves CSS and images without writing static files at runtime. Compose uses
+PostgreSQL for database writes. For production, override `DEBUG=False` and use
+a production application server and a dedicated static-file serving setup.
+
 Docker installs production Python dependencies directly from `uv.lock` using
 `uv sync --locked`. Python, uv, and PostgreSQL images are pinned by version and
 digest. Native packages come from the Debian snapshot dated December 3, 2026,

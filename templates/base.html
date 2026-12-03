@@ -18,9 +18,10 @@
     {% block content %}{% endblock %}
   </app-root>
   {% include "partials/footer.html" %}
+  {{ conduit_user|json_script:"conduit-user-data" }}
   <script>
   (function() {
-    var serverUser = {{ conduit_user_json|safe }};
+    var serverUser = JSON.parse(document.getElementById('conduit-user-data').textContent);
 
     window.__conduit_debug__ = {
       getAuthState: function() {

@@ -37,12 +37,17 @@ RUN uv sync --locked --no-dev --no-install-project
 
 FROM base AS runtime
 
+RUN groupadd --gid 10001 app \
+    && useradd --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
+
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq5=15.20-0+deb12u1 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /opt/venv /opt/venv
 COPY . .
+
+USER 10001:10001
 
 EXPOSE 8000
 

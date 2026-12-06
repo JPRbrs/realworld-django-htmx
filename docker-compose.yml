@@ -12,6 +12,7 @@ services:
     depends_on:
       - db
     environment:
+      - DEBUG=True
       - DATABASE_URL=postgresql://postgres:${DB_PASS:?DB_PASS must be set}@db:5432/postgres
       - ALLOWED_HOSTS=*
 

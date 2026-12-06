@@ -1,0 +1,33 @@
+{{- if .Values.migrations.enabled }}
+{{- $runId := required "migrations.runId is required when migrations.enabled is true" .Values.migrations.runId -}}
+{{- $name := printf "%s-migrate-%s" .Release.Name $runId -}}
+{{- if or (gt (len $name) 63) (not (regexMatch "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$" $name)) -}}
+{{- fail "the migration Job name (<release>-migrate-<runId>) must be a DNS label of at most 63 characters" -}}
+{{- end }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "realworld.selectorLabels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  backoffLimit: {{ .Values.migrations.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.migrations.activeDeadlineSeconds }}
+  template:
+    spec:
+      serviceAccountName: {{ .Release.Name }}
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: {{ include "realworld.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python3", "manage.py", "migrate", "--noinput"]
+          env:
+            {{- include "realworld.secretEnv" . | nindent 12 }}
+          securityContext:
+            {{- include "realworld.containerSecurityContext" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+{{- end }}

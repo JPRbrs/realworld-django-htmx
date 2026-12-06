@@ -1,0 +1,44 @@
+replicaCount: 3
+
+image:
+  repository: "123456789012.dkr.ecr.eu-west-1.amazonaws.com/realworld-django-htmx" # Set this to the GitHub repository where images are pushed
+  # Set this to the immutable tag of the published application image.
+  tag: "example-build"
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  roleArn: "arn:aws:iam::123456789012:role/realworld-django-htmx"
+
+service:
+  port: 80
+  # Match the target port configured for this app in the ALB infrastructure.
+  nodePort: 30080
+
+app:
+  host: "realworld.example.com"
+  # Enable when the external ALB terminates HTTPS and controls backend traffic.
+  trustAlbHttps: false
+
+externalSecret:
+  apiVersion: external-secrets.io/v1
+  storeRef:
+    name: aws-secrets-manager
+    kind: ClusterSecretStore
+  refreshInterval: 1h
+  remoteKey: example/realworld/postgresql
+  databaseUrlProperty: DATABASE_URL
+  djangoSecretKeyProperty: SECRET_KEY
+
+migrations:
+  enabled: false
+  # Set a new DNS-label-compatible run ID for each requested execution.
+  runId: ""
+  backoffLimit: 1
+  activeDeadlineSeconds: 600
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi

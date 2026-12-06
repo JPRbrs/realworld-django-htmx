@@ -66,10 +66,10 @@ docker compose up          # run
 docker compose up --build  # rebuild and run
 ```
 
-This Docker setup uses Django's development server with `DEBUG=True`, so it
-serves CSS and images without writing static files at runtime. Compose uses
-PostgreSQL for database writes. For production, override `DEBUG=False` and use
-a production application server and a dedicated static-file serving setup.
+Compose runs Django's development server with `DEBUG=True` and uses PostgreSQL
+for database writes. The standalone image starts Gunicorn with Django debug
+mode off by default. WhiteNoise serves static files collected during the image
+build.
 
 Docker installs production Python dependencies directly from `uv.lock` using
 `uv sync --locked`. Python, uv, and PostgreSQL images are pinned by version and
@@ -78,6 +78,19 @@ with explicit versions for the compiler, C headers, and PostgreSQL client librar
 The virtual environment lives at `/opt/venv` so the Compose source mount does not
 replace it. Update the image digests, snapshot, and native package pins together
 when applying future security updates.
+
+## Deploying to EKS
+
+Point Argo CD at the `helm` directory. The chart deploys three Django replicas
+behind a fixed NodePort Service. A separate infrastructure repository manages
+the ALB, DNS, target group, and TLS. Set the Service's NodePort to match the
+target group and enable Django's forwarded HTTPS handling when the ALB
+terminates TLS.
+
+The chart uses IRSA for AWS access and External Secrets Operator to supply
+the PostgreSQL connection URL and Django signing key from AWS Secrets Manager.
+The migration Job is opt-in. See the [Helm deployment guide](helm/README.md)
+for configuration, ALB health checks, and migration instructions.
 
 ## Testing
 

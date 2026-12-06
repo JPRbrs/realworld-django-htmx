@@ -1,0 +1,6 @@
+apiVersion: v2
+name: realworld-django-htmx
+description: RealWorld Django app on Amazon EKS
+type: application
+version: 0.3.0
+appVersion: "0.1.0"

@@ -37,8 +37,6 @@ RUN uv sync --locked --no-dev --no-install-project
 
 FROM base AS runtime
 
-ENV DEBUG=True
-
 RUN groupadd --gid 10001 app \
     && useradd --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
 
@@ -49,8 +47,11 @@ RUN apt-get update \
 COPY --from=builder /opt/venv /opt/venv
 COPY . .
 
+# Collect static assets without connecting to a runtime database.
+RUN DATABASE_URL=postgresql://unused@localhost/unused python manage.py collectstatic --noinput
+
 USER 10001:10001
 
 EXPOSE 8000
 
-CMD ["python3", "manage.py", "runserver", "0.0.0.0:8000"]
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--forwarded-allow-ips=", "--access-logfile", "-"]

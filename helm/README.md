@@ -4,13 +4,17 @@ Point the Argo CD Application at this repository and set its source path to
 `helm`. Use the same name for the Application and Helm release so Argo CD's
 instance label matches the Service and Deployment selectors. Create or select
 the destination namespace, then supply environment-specific Helm values through
-the Application. [Argo CD Helm configuration](https://argo-cd.readthedocs.io/en/stable/user-guide/helm/)
+the Application. Track `main` and enable automated sync to deploy published
+digests as the release workflow commits them. Leave the image repository and
+digest sourced from the chart values to pick up those updates.
+[Argo CD Helm configuration](https://argo-cd.readthedocs.io/en/stable/user-guide/helm/)
 
 ## Environment values
 
 | Value | Set it to |
 | --- | --- |
-| `image.repository`, `image.tag` | An image built from this repo and published to a registry EKS can pull from. Use an immutable build tag. |
+| `image.repository`, `image.digest`, `image.tag` | CI sets the GHCR repository and immutable digest. The chart uses the tag when the digest is empty. |
+| `image.pullSecrets` | For a private registry, pass existing Kubernetes Secret references such as `[{ name: ghcr-pull }]`. Both the app and migration Job use them. |
 | `app.host` | The DNS hostname that points to the external ALB. Django also uses it for the pod readiness probe. |
 | `app.trustAlbHttps` | Set to `true` when the external ALB terminates HTTPS. Enables Django's forwarded-protocol handling and secure session and CSRF cookies. |
 | `service.nodePort` | The fixed backend port used by the external target group. Defaults to `30080`. Choose an available NodePort if that port is in use, and set the target group to match. |

@@ -44,7 +44,7 @@ test-django-fast:
 	DEBUG=True DATABASE_URL=$(MEMDB) USE_FAST_HASHER=True uv run --locked python manage.py test apps helpers
 
 lint:
-	uv run --locked ruff check --fix; uv run --locked ruff format
+	uv run --locked ruff check --fix && uv run --locked ruff format
 
 lint-check:
 	uv run --locked ruff check --no-fix && uv run --locked ruff format --check

@@ -92,6 +92,40 @@ the PostgreSQL connection URL and Django signing key from AWS Secrets Manager.
 The migration Job is opt-in. See the [Helm deployment guide](helm/README.md)
 for configuration, ALB health checks, and migration instructions.
 
+## GitHub Actions
+
+The [CI and release workflow](.github/workflows/ci.yml) runs for pull requests
+targeting `main` and pushes to `main`, including PR merges. Application changes
+first check that migrations are committed. When migration files change, CI
+applies the base revision's migrations and then the candidate revision's
+migrations to the same temporary PostgreSQL database. Once that job passes, CI
+runs `test-django`, `lint`, `lint-check`, `type-check`, `verify`, and `e2e`
+in parallel.
+
+On `main`, passing application changes build an image and publish it to GHCR
+under its commit SHA. A release GitHub App commits the published digest to
+`helm/values.yaml`. Argo CD tracks `main` and deploys that digest on sync.
+The commit triggers chart checks without starting another image build. CI
+tests schema changes in a temporary database. The production migration Job
+is a separate operation, so coordinate schema changes with the release.
+
+Chart changes are checked with Helm dependency resolution, strict lint,
+rendering and Kubernetes schema validation. If dependencies are added, include
+`helm/Chart.lock` and configure any required chart repositories in CI. The
+Helm job validates both the default render and the migration-enabled render.
+Review the base-to-candidate manifest diffs in the workflow summary or download
+the full `helm-manifests` artifact. Set the repository variable
+`KUBERNETES_VERSION` to match EKS if it differs from the CI default of
+`1.34.0`.
+
+To enable image promotion, install a release GitHub App on this repository
+with repository Contents write permission. Set `RELEASE_APP_CLIENT_ID` as a
+repository variable and `RELEASE_APP_PRIVATE_KEY` as an Actions secret.
+Allow the App to bypass the protected `main` ruleset for its digest commits
+while retaining the pull-request requirement for ordinary contributors.
+The workflow's built-in token publishes the image to GHCR. If the GHCR package
+is private, configure a registry pull secret in the workload namespace.
+
 ## Testing
 
 | Command | Description |

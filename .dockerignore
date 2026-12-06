@@ -1,4 +1,6 @@
 .git
+.github
+helm
 .agents
 .aws
 .codex

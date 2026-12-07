@@ -234,51 +234,52 @@ jobs:
           digest=$(sed -nE 's/.* digest: (sha256:[0-9a-f]{64}) size: [0-9]+.*/\1/p' "$RUNNER_TEMP/image-push.log")
           [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
+  ## For a later stage
+  ## Automate promotion of the image to the helm chart so deployment happens automatically
+  # promote:
+  #   needs: publish
+  #   runs-on: ubuntu-24.04
+  #   timeout-minutes: 10
+  #   steps:
+  #     - name: Get the release GitHub App token
+  #       id: app
+  #       uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+  #       with:
+  #         client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+  #         private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+  #         permission-contents: write
+  #     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+  #       with:
+  #         fetch-depth: 0
+  #         token: ${{ steps.app.outputs.token }}
+  #     - name: Commit the published digest to the chart
+  #       env:
+  #         IMAGE_REPOSITORY: ${{ needs.publish.outputs.repository }}
+  #         IMAGE_DIGEST: ${{ needs.publish.outputs.digest }}
+  #       run: |
+  #         source .github/scripts/application-paths.sh
+  #         git config user.name "release-bot"
+  #         git config user.email "release-bot@users.noreply.github.com"
 
-  promote:
-    needs: publish
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - name: Get the release GitHub App token
-        id: app
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
-        with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          permission-contents: write
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          fetch-depth: 0
-          token: ${{ steps.app.outputs.token }}
-      - name: Commit the published digest to the chart
-        env:
-          IMAGE_REPOSITORY: ${{ needs.publish.outputs.repository }}
-          IMAGE_DIGEST: ${{ needs.publish.outputs.digest }}
-        run: |
-          source .github/scripts/application-paths.sh
-          git config user.name "release-bot"
-          git config user.email "release-bot@users.noreply.github.com"
+  #         for attempt in 1 2 3; do
+  #           git fetch --no-tags origin refs/heads/main
+  #           changed_paths=$(git diff --name-only "$GITHUB_SHA" FETCH_HEAD -- "${application_paths[@]}")
+  #           if [[ -n $changed_paths ]]; then
+  #             echo "Main contains newer application changes. Skipping promotion of $GITHUB_SHA."
+  #             exit 0
+  #           fi
+  #           git checkout --detach FETCH_HEAD
 
-          for attempt in 1 2 3; do
-            git fetch --no-tags origin refs/heads/main
-            changed_paths=$(git diff --name-only "$GITHUB_SHA" FETCH_HEAD -- "${application_paths[@]}")
-            if [[ -n $changed_paths ]]; then
-              echo "Main contains newer application changes. Skipping promotion of $GITHUB_SHA."
-              exit 0
-            fi
-            git checkout --detach FETCH_HEAD
-
-            yq -i '.image.repository = strenv(IMAGE_REPOSITORY) | .image.digest = strenv(IMAGE_DIGEST)' helm/values.yaml
-            if git diff --quiet -- helm/values.yaml; then
-              exit 0
-            fi
-            helm template realworld helm >/dev/null
-            git add helm/values.yaml
-            git commit -m "Deploy image for ${GITHUB_SHA:0:12}"
-            if git push origin HEAD:refs/heads/main; then
-              exit 0
-            fi
-          done
-          echo "::error::Could not push the image digest to main with the release GitHub App."
-          exit 1
+  #           yq -i '.image.repository = strenv(IMAGE_REPOSITORY) | .image.digest = strenv(IMAGE_DIGEST)' helm/values.yaml
+  #           if git diff --quiet -- helm/values.yaml; then
+  #             exit 0
+  #           fi
+  #           helm template realworld helm >/dev/null
+  #           git add helm/values.yaml
+  #           git commit -m "Deploy image for ${GITHUB_SHA:0:12}"
+  #           if git push origin HEAD:refs/heads/main; then
+  #             exit 0
+  #           fi
+  #         done
+  #         echo "::error::Could not push the image digest to main with the release GitHub App."
+  #         exit 1

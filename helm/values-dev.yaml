@@ -1,5 +1,5 @@
 image:
-  digest: "sha256:78b67eb788d91402c89b24728b33fa55bc1569eeeb84bf24edc89ec92b3d7bed"
+  digest: "sha256:d5b757df71a68147306af7d375497ab70d2fb790c3f3cc54e7ef5a0a26aeaa80"
 
 serviceAccount:
   roleArn: ""
@@ -30,4 +30,4 @@ externalSecret:
 
 migrations:
   enabled: true
-  runId: "78b67eb788d9"
+  runId: "d5b757df71a6"

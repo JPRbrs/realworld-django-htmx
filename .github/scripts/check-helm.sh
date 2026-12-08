@@ -28,8 +28,10 @@ render() {
 build_dependencies helm
 helm lint --strict helm
 helm lint --strict helm "${migration_values[@]}"
+helm lint --strict helm -f helm/values-dev.yaml
 render helm "$output_dir/candidate.yaml"
 render helm "$output_dir/candidate-migrations.yaml" "${migration_values[@]}"
+render helm "$output_dir/candidate-dev.yaml" -f helm/values-dev.yaml
 
 if git cat-file -e "$base_sha:helm/Chart.yaml" 2>/dev/null; then
   git archive "$base_sha" helm | tar -xf - -C "$base_dir"
@@ -40,7 +42,13 @@ else
   touch "$output_dir/base.yaml" "$output_dir/base-migrations.yaml"
 fi
 
-for suffix in '' '-migrations'; do
+if [[ -f "$base_dir/helm/values-dev.yaml" ]]; then
+  render "$base_dir/helm" "$output_dir/base-dev.yaml" -f "$base_dir/helm/values-dev.yaml"
+else
+  touch "$output_dir/base-dev.yaml"
+fi
+
+for suffix in '' '-migrations' '-dev'; do
   diff_rc=0
   diff -u --label "base${suffix}.yaml" --label "candidate${suffix}.yaml" \
     "$output_dir/base${suffix}.yaml" "$output_dir/candidate${suffix}.yaml" \
@@ -52,7 +60,7 @@ done
 
 {
   printf '## Rendered Helm manifest changes\n\n'
-  for diff_file in "$output_dir/manifests.diff" "$output_dir/manifests-migrations.diff"; do
+  for diff_file in "$output_dir/manifests.diff" "$output_dir/manifests-migrations.diff" "$output_dir/manifests-dev.diff"; do
     printf '### %s\n\n' "$(basename "$diff_file")"
     if [[ -s $diff_file ]]; then
       sed -n '1,250s/^/    /p' "$diff_file"
@@ -66,4 +74,4 @@ done
 kubeconform -strict -summary -kubernetes-version "$KUBERNETES_VERSION" \
   -schema-location default \
   -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/b7e2015f4fc9d36f1bce381da7ab937f0a6e68f0/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
-  "$output_dir/candidate.yaml" "$output_dir/candidate-migrations.yaml"
+  "$output_dir/candidate.yaml" "$output_dir/candidate-migrations.yaml" "$output_dir/candidate-dev.yaml"

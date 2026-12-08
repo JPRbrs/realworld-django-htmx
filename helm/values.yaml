@@ -13,14 +13,21 @@ serviceAccount:
   roleArn: "arn:aws:iam::123456789012:role/realworld-django-htmx"
 
 service:
+  type: NodePort
   port: 80
   # Match the target port configured for this app in the ALB infrastructure.
   nodePort: 30080
 
 app:
   host: "realworld.example.com"
+  requireDatabaseTls: false
   # Enable when the external ALB terminates HTTPS and controls backend traffic.
   trustAlbHttps: false
+
+ingress:
+  enabled: false
+  className: alb
+  annotations: {}
 
 externalSecret:
   apiVersion: external-secrets.io/v1

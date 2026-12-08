@@ -81,16 +81,16 @@ when applying future security updates.
 
 ## Deploying to EKS
 
-Point Argo CD at the `helm` directory. The chart deploys three Django replicas
-behind a fixed NodePort Service. A separate infrastructure repository manages
-the ALB, DNS, target group, and TLS. Set the Service's NodePort to match the
-target group and enable Django's forwarded HTTPS handling when the ALB
-terminates TLS.
+Point the dev Argo CD Application at the `helm` directory and load
+[`values-dev.yaml`](helm/values-dev.yaml). The chart creates an Ingress and
+the AWS Load Balancer Controller provisions an internal ALB with Django pod
+IP targets. The initial `realworld.invalid` host is a bootstrap value while
+the public HTTPS endpoint is set up.
 
-The chart uses IRSA for AWS access and External Secrets Operator to supply
-the PostgreSQL connection URL and Django signing key from AWS Secrets Manager.
-The migration Job is opt-in. See the [Helm deployment guide](helm/README.md)
-for configuration, ALB health checks, and migration instructions.
+External Secrets Operator supplies the PostgreSQL connection URL and Django
+signing key from AWS Secrets Manager. The dev values require PostgreSQL TLS
+and enable the migration Job before rollout. See the
+[Helm deployment guide](helm/README.md) for the deployment settings.
 
 ## GitHub Actions
 
@@ -103,26 +103,21 @@ runs `test-django`, `lint`, `lint-check`, `type-check`, `verify`, and `e2e`
 in parallel.
 
 On `main`, passing application changes build an image and publish it to GHCR
-under its commit SHA. A release GitHub App commits the published digest to
-`helm/values.yaml`. Argo CD tracks `main` and deploys that digest on sync.
-The commit triggers chart checks without starting another image build. CI
-tests schema changes in a temporary database. The production migration Job
-is a separate operation, so coordinate schema changes with the release.
+under its commit SHA. The dev release pins a published digest in
+`helm/values-dev.yaml`. A promotion commit updates the digest and migration
+run ID together. It triggers chart checks without starting another image
+build. Argo CD syncs the merged values, and the migration Job must succeed
+before the Deployment updates.
 
 Chart changes are checked with Helm dependency resolution, strict lint,
 rendering and Kubernetes schema validation. If dependencies are added, include
 `helm/Chart.lock` and configure any required chart repositories in CI. The
-Helm job validates both the default render and the migration-enabled render.
+Helm job validates the default, migration-enabled, and dev renders.
 Review the base-to-candidate manifest diffs in the workflow summary or download
 the full `helm-manifests` artifact. Set the repository variable
 `KUBERNETES_VERSION` to match EKS if it differs from the CI default of
-`1.34.0`.
+`1.37.1`.
 
-To enable image promotion, install a release GitHub App on this repository
-with repository Contents write permission. Set `RELEASE_APP_CLIENT_ID` as a
-repository variable and `RELEASE_APP_PRIVATE_KEY` as an Actions secret.
-Allow the App to bypass the protected `main` ruleset for its digest commits
-while retaining the pull-request requirement for ordinary contributors.
 The workflow's built-in token publishes the image to GHCR. If the GHCR package
 is private, configure a registry pull secret in the workload namespace.
 

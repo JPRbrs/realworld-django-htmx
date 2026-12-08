@@ -17,6 +17,10 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- define "realworld.secretEnv" -}}
 - name: DEBUG
   value: "False"
+{{- if .Values.app.requireDatabaseTls }}
+- name: PGSSLMODE
+  value: "require"
+{{- end }}
 - name: DATABASE_URL
   valueFrom:
     secretKeyRef:

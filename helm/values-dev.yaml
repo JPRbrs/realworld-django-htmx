@@ -1,0 +1,31 @@
+image:
+  digest: "sha256:829504788b728f4c54f7037df3db75ddf41627423cb9732c7789b05652aac9ea"
+
+serviceAccount:
+  roleArn: ""
+
+service:
+  type: ClusterIP
+
+app:
+  host: realworld.invalid
+  requireDatabaseTls: true
+
+ingress:
+  enabled: true
+  annotations:
+    alb.ingress.kubernetes.io/load-balancer-name: assignment-dev-realworld
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
+    alb.ingress.kubernetes.io/healthcheck-path: /static/images/conduit-logo.svg
+
+externalSecret:
+  storeRef:
+    name: aws-secrets-manager
+    kind: SecretStore
+  remoteKey: assignment-dev/realworld/postgresql
+
+migrations:
+  enabled: true
+  runId: "54a582151bd0"

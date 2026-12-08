@@ -5,12 +5,16 @@ metadata:
   labels:
     {{- include "realworld.selectorLabels" . | nindent 4 }}
 spec:
-  type: NodePort
+  type: {{ .Values.service.type }}
+  {{- if eq .Values.service.type "NodePort" }}
   externalTrafficPolicy: Local
+  {{- end }}
   selector:
     {{- include "realworld.selectorLabels" . | nindent 4 }}
   ports:
     - name: http
       port: {{ .Values.service.port }}
       targetPort: http
+      {{- if eq .Values.service.type "NodePort" }}
       nodePort: {{ required "service.nodePort must match the external ALB target port" .Values.service.nodePort }}
+      {{- end }}

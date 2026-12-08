@@ -170,7 +170,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      KUBERNETES_VERSION: ${{ vars.KUBERNETES_VERSION || '1.34.0' }}
+      KUBERNETES_VERSION: ${{ vars.KUBERNETES_VERSION || '1.37.1' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

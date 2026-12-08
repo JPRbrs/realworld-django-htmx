@@ -35,12 +35,17 @@ spec:
               containerPort: 8000
           env:
             {{- include "realworld.secretEnv" . | nindent 12 }}
+            {{- if eq .Values.service.type "NodePort" }}
             - name: NODE_IP
               valueFrom:
                 fieldRef:
                   fieldPath: status.hostIP
             - name: ALLOWED_HOSTS
               value: {{ printf "%s;$(NODE_IP)" .Values.app.host | quote }}
+            {{- else }}
+            - name: ALLOWED_HOSTS
+              value: {{ .Values.app.host | quote }}
+            {{- end }}
             {{- if .Values.app.trustAlbHttps }}
             - name: DJANGO_TRUST_ALB_HTTPS
               value: "true"

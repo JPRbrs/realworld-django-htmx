@@ -1,5 +1,5 @@
 image:
-  digest: "sha256:829504788b728f4c54f7037df3db75ddf41627423cb9732c7789b05652aac9ea"
+  digest: "sha256:78b67eb788d91402c89b24728b33fa55bc1569eeeb84bf24edc89ec92b3d7bed"
 
 serviceAccount:
   roleArn: ""
@@ -8,8 +8,9 @@ service:
   type: ClusterIP
 
 app:
-  host: realworld.invalid
+  host: d3lseypyii11ow.cloudfront.net
   requireDatabaseTls: true
+  trustCloudFrontHttps: true
 
 ingress:
   enabled: true
@@ -19,6 +20,7 @@ ingress:
     alb.ingress.kubernetes.io/target-type: ip
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
     alb.ingress.kubernetes.io/healthcheck-path: /static/images/conduit-logo.svg
+    alb.ingress.kubernetes.io/security-group-prefix-lists: pl-3b927c52
 
 externalSecret:
   storeRef:
@@ -28,4 +30,4 @@ externalSecret:
 
 migrations:
   enabled: true
-  runId: "54a582151bd0"
+  runId: "78b67eb788d9"

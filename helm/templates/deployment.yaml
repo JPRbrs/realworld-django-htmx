@@ -46,7 +46,10 @@ spec:
             - name: ALLOWED_HOSTS
               value: {{ .Values.app.host | quote }}
             {{- end }}
-            {{- if .Values.app.trustAlbHttps }}
+            {{- if .Values.app.trustCloudFrontHttps }}
+            - name: DJANGO_TRUST_CLOUDFRONT_HTTPS
+              value: "true"
+            {{- else if .Values.app.trustAlbHttps }}
             - name: DJANGO_TRUST_ALB_HTTPS
               value: "true"
             {{- end }}

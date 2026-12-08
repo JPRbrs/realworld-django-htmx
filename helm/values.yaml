@@ -23,6 +23,8 @@ app:
   requireDatabaseTls: false
   # Enable when the external ALB terminates HTTPS and controls backend traffic.
   trustAlbHttps: false
+  # Enable after restricting the ALB to CloudFront origins.
+  trustCloudFrontHttps: false
 
 ingress:
   enabled: false

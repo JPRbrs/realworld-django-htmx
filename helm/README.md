@@ -17,6 +17,7 @@ sync to deploy the image digest committed in that file.
 | `app.host` | The hostname in the Ingress rule and app DNS record. Django also uses it for the pod readiness probe. |
 | `app.requireDatabaseTls` | Set to `true` to require PostgreSQL TLS in both the Deployment and migration Job. Dev enables it. |
 | `app.trustAlbHttps` | Set to `true` when the ALB terminates HTTPS. Enables Django's forwarded-protocol handling and secure session and CSRF cookies. |
+| `app.trustCloudFrontHttps` | Set to `true` once the ALB listener is restricted to CloudFront and the distribution forwards `CloudFront-Forwarded-Proto`. This selects the CloudFront viewer protocol for Django's HTTPS and secure cookies. |
 | `service.type` | Use `ClusterIP` with ALB IP targets. The chart default is `NodePort`. |
 | `service.port` | The Service port referenced by the Ingress. Defaults to `80`. |
 | `service.nodePort` | The port allocated when the Service uses `NodePort`. Defaults to `30080`. |
@@ -35,7 +36,9 @@ annotation. IP targets send traffic directly to the pods using the Service's
 target port. [AWS EKS ALB configuration](https://docs.aws.amazon.com/eks/latest/userguide/alb-ingress.html)
 
 The dev values start with `realworld.invalid` while the public HTTPS endpoint
-is provisioned. The manifest below shows the equivalent routing for a
+is provisioned. At cutover, use the distribution's assigned hostname for
+`app.host`, pin the image that supports `app.trustCloudFrontHttps`, and enable
+that setting. The manifest below shows the equivalent routing for a
 configured hostname with the release and namespace both named `realworld`. Use
 `internal` for a private ALB and `internet-facing` for a public ALB.
 

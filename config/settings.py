@@ -25,8 +25,13 @@ SECRET_KEY = getenv("SECRET_KEY", "django-insecure-2jr-1j1%i(%pqej_8_ujp9l2n1vl%
 DEBUG = str(getenv("DEBUG", False)).lower() == "true"
 ALLOWED_HOSTS = ["*"] if DEBUG else (lambda s: s.split(";") if s else [])(getenv("ALLOWED_HOSTS", ""))
 
-if getenv("DJANGO_TRUST_ALB_HTTPS") == "true":
+SECURE_PROXY_SSL_HEADER: tuple[str, str] | None = None
+if getenv("DJANGO_TRUST_CLOUDFRONT_HTTPS") == "true":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_CLOUDFRONT_FORWARDED_PROTO", "https")
+elif getenv("DJANGO_TRUST_ALB_HTTPS") == "true":
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+if SECURE_PROXY_SSL_HEADER:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
 

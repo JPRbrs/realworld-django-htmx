@@ -1,17 +1,14 @@
 image:
-  digest: "sha256:d5b757df71a68147306af7d375497ab70d2fb790c3f3cc54e7ef5a0a26aeaa80"
-
+  digest: "sha256:f45e1226de8c82588e8d2b650d8eaa92ba633fffb6abd9dbb829d98bde0328b2"
+  repository: ghcr.io/jprbrs/realworld-django-htmx
 serviceAccount:
   roleArn: ""
-
 service:
   type: ClusterIP
-
 app:
   host: d3lseypyii11ow.cloudfront.net
   requireDatabaseTls: true
   trustCloudFrontHttps: true
-
 ingress:
   enabled: true
   annotations:
@@ -21,13 +18,11 @@ ingress:
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
     alb.ingress.kubernetes.io/healthcheck-path: /static/images/conduit-logo.svg
     alb.ingress.kubernetes.io/security-group-prefix-lists: pl-3b927c52
-
 externalSecret:
   storeRef:
     name: aws-secrets-manager
     kind: SecretStore
   remoteKey: assignment-dev/realworld/postgresql
-
 migrations:
   enabled: true
-  runId: "d5b757df71a6"
+  runId: "f45e1226de8c"

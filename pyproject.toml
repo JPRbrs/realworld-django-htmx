@@ -25,6 +25,7 @@ dependencies = [
 dev = [
     "ty==0.0.1a7",
     "ruff==0.5.1",
+    "coverage==7.18.0",
 ]
 
 [tool.setuptools]
@@ -37,6 +38,14 @@ build-backend = "setuptools.build_meta"
 [tool.uv]
 required-version = "==0.13.12"
 build-constraint-dependencies = ["setuptools==84.2.1"]
+
+[tool.coverage.run]
+source = ["apps", "config", "helpers"]
+omit = ["*/migrations/*", "*/tests.py"]
+data_file = ".coverage.django"
+
+[tool.coverage.report]
+include_namespace_packages = true
 
 [tool.ruff]
 exclude = [

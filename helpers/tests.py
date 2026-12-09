@@ -1,11 +1,4 @@
-"""
-Targeted unit tests for helpers with non-trivial logic.
-
-Everything else — views, forms, models, templates — is validated by the
-public RealWorld e2e test suite (make e2e). Unit tests here exist only for
-logic that is hard to exercise through the browser and security boundaries
-that need explicit regression coverage.
-"""
+"""Regression tests for database error parsing and template context."""
 
 import json
 import re

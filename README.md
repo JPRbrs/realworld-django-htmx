@@ -99,8 +99,8 @@ targeting `main` and pushes to `main`, including PR merges. Application changes
 first check that migrations are committed. When migration files change, CI
 applies the base revision's migrations and then the candidate revision's
 migrations to the same temporary PostgreSQL database. Once that job passes, CI
-runs `test-django`, `lint`, `lint-check`, `type-check`, `verify`, and `e2e`
-in parallel.
+runs the Django suite on SQLite (`test-django-fast`) and PostgreSQL
+(`test-django`), alongside `lint-check`, `type-check`, and `e2e`.
 
 On `main`, passing application changes build an image and publish it to GHCR
 under its commit SHA. The dev release pins a published digest in
@@ -125,15 +125,34 @@ is private, configure a registry pull secret in the workload namespace.
 
 | Command | Description |
 |---------|-------------|
-| `make test-django-fast` | Unit tests (in-memory SQLite, fast hasher) |
-| `make test-django` | Unit tests (file-based SQLite) |
+| `make test` | Django unit and request tests on in-memory SQLite with the fast hasher |
+| `make test-django-fast` | Same suite as `make test`, used by the SQLite CI check |
+| `make test-django` | Django suite on the database selected by `DATABASE_URL`, with SQLite as the local default |
+| `make coverage` | Fast Django suite with a Python line coverage report and missing line numbers |
 | `make e2e` | Playwright e2e tests (auto-starts server, needs bun) |
-| `make verify` | Lint + type-check + unit tests |
+| `make verify` | Lint, type-check, and `make test` |
 
-### Current test status
+The Django suite covers account and profile flows, article editing and feeds,
+comment permissions, HTMX responses, and helper behavior. Playwright runs the
+RealWorld browser suite from the checked-out submodule.
 
-- **Unit tests:** 4/4 passing — minimal, only covering internals hard to reach via browser (DB error parsing)
-- **E2E tests:** 74/74 passing (65 API-only tests skipped) — the [RealWorld e2e suite](https://github.com/realworld-apps/realworld) is the primary test coverage for this project, validating views, forms, and models through real browser interactions
+To print the Django coverage report in a disposable container, mount the
+checkout read-only and keep the virtual environment and coverage data in
+the container.
+
+```sh
+docker run --rm -v "$(pwd):/repo:ro" -w /repo \
+  -e UV_PROJECT_ENVIRONMENT=/tmp/realworld-venv \
+  -e COVERAGE_FILE=/tmp/realworld.coverage \
+  -e PYTHONDONTWRITEBYTECODE=1 \
+  python:3.12-slim sh -ec '
+    apt-get update
+    apt-get install -y --no-install-recommends build-essential libpq-dev
+    pip install --no-cache-dir uv==0.13.12
+    uv sync --locked --extra dev --no-install-project
+    UV_NO_SYNC=1 make coverage
+  '
+```
 
 ## Development
 

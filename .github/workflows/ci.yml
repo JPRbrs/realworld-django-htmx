@@ -111,7 +111,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [test-django, lint, lint-check, type-check, verify, e2e]
+        target: [test-django-fast, test-django, lint-check, type-check, e2e]
     services:
       postgres:
         image: ${{ matrix.target == 'test-django' && 'postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328' || '' }}
@@ -148,15 +148,11 @@ jobs:
         run: |
           bun install --frozen-lockfile
           bun playwright install chromium --with-deps
-      - name: Run Make target
+      - name: Run make ${{ matrix.target }}
         env:
           MAKE_TARGET: ${{ matrix.target }}
           DATABASE_URL: ${{ matrix.target == 'test-django' && 'postgresql://runner:ci-only@localhost:5432/realworld' || '' }}
-        run: |
-          make "$MAKE_TARGET"
-          if [[ $MAKE_TARGET == lint ]]; then
-            git diff --exit-code
-          fi
+        run: make "$MAKE_TARGET"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ !cancelled() && matrix.target == 'e2e' }}
         with:

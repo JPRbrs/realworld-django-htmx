@@ -6,6 +6,8 @@ db.sqlite3
 staticfiles/
 node_modules/
 .venv/
+.coverage
+.coverage.*
 *.egg-info/
 playwright/test-results/
 playwright/playwright-report/

@@ -1,5 +1,5 @@
 image:
-  digest: "sha256:f45e1226de8c82588e8d2b650d8eaa92ba633fffb6abd9dbb829d98bde0328b2"
+  digest: "sha256:806eb8a47910f2807c2a5ff4d48ecd475633cf2edfb9583e31b50d7b879c486c"
   repository: ghcr.io/jprbrs/realworld-django-htmx
 serviceAccount:
   roleArn: ""
@@ -25,4 +25,4 @@ externalSecret:
   remoteKey: assignment-dev/realworld/postgresql
 migrations:
   enabled: true
-  runId: "f45e1226de8c"
+  runId: "806eb8a47910"
